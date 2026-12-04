@@ -11,11 +11,12 @@ Recupere três evidências, encontre o cartão de acesso, restaure o gerador e e
 
 ## Sistemas implementados
 - Renderização pseudo-3D por raycasting, sem bibliotecas externas.
-- Movimento, colisão, corrida, lanterna e bateria.
-- Três arquétipos de ameaça: Caçador, Imitador e Aparição.
-- IA com estados de patrulha, investigação, perseguição e busca.
+- Movimento, colisão, corrida com fôlego/stamina, lanterna e bateria.
+- Três arquétipos de ameaça: Caçador, Imitador e Aparição, com reações distintas.
+- IA com percepção direcional, investigação, perseguição, busca e pathfinding em grade para contornar paredes.
+- Armários para esconder-se; correr gera mais ruído e consome fôlego.
 - Objetivos, interações, HUD, áudio procedural, pausa, vitória/derrota.
-- Controles touch, configurações e qualidade visual persistida.
+- Oclusão de sprites por paredes, controles touch, configurações e qualidade visual persistida.
 
 ## Limitações conhecidas
 - Offline e single-player: não há multiplayer online, servidor ou matchmaking.
@@ -24,5 +25,8 @@ Recupere três evidências, encontre o cartão de acesso, restaure o gerador e e
 - Desempenho depende do navegador e do aparelho; não há garantia universal de 60 FPS.
 - Testes em dispositivos Android físicos ainda precisam ser executados.
 
+## Testes
+Execute `node tests/smoke-check.js` para validar sintaxe JavaScript, IDs únicos, dimensões do mapa, rotas de pathfinding e presença dos sistemas centrais.
+
 ## Próximas etapas
-Validar ciclo principal, expandir mapas e objetivos, criar progressão e inventário, implementar companheiros IA, depois rede real e conteúdo artístico final.
+Validar gameplay em Android e PC reais, expandir mapas/objetivos, criar progressão e inventário, implementar companheiros IA, depois rede real e conteúdo artístico final.
