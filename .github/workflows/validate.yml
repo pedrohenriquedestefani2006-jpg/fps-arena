@@ -1,0 +1,16 @@
+name: Validate TURNO ZERO
+on:
+  push:
+    branches: [turno-zero-horror]
+  pull_request:
+    branches: [turno-zero-horror]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/smoke-check.js
