@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b0d">
+<title>TURNO ZERO — Hospital Santa Augusta</title>
+<style>
+:root{--bg:#080b0d;--panel:#101719;--line:#293638;--text:#e7eeee;--muted:#91a1a2;--red:#b94343;--cyan:#8fc9c2;--gold:#d2b77b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;touch-action:none}
+button{font:inherit;color:inherit;background:#182224;border:1px solid #405153;border-radius:10px;padding:12px 16px;cursor:pointer}
+button:active{transform:scale(.98);background:#263638}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;background:#050707}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.34) 100%);z-index:2}
+#noise{position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:3;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
+#hud{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
+.hudTop{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pill{background:#091011c9;border:1px solid #465456;border-radius:8px;padding:8px 11px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(5px)}
+#objective{max-width:min(48vw,440px);line-height:1.45}
+#status{min-width:155px;text-align:right}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.8}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#d6e6df;box-shadow:0 0 4px #fff}
+#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}
+#prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:13px;color:#d9e5df;text-shadow:0 2px 5px #000;background:#050909a8;padding:8px 12px;border-radius:7px;white-space:nowrap}
+#bottom{position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+.meter{width:180px;max-width:36vw}.meter label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.13em;color:#c3d0cb;margin-bottom:5px}.bar{height:7px;background:#273133;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--cyan);transition:width .15s}.bar.red i{background:#b94b4b}.bar.gold i{background:#d0b16d}
+#toast{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);font-size:13px;letter-spacing:.06em;background:#0b1112df;border:1px solid #657272;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .25s;text-align:center;max-width:80vw}
+#menu,#ending,#pause,#settings{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(3,7,8,.95),rgba(4,9,10,.62)),radial-gradient(ellipse at 72% 42%,#23302e 0,#080b0d 65%)}
+.panel{width:min(560px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#111a1bfa,#080d0ef5);border:1px solid #344344;border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 25px 100px #000b}
+.kicker{font-size:10px;letter-spacing:.32em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(38px,8vw,68px);line-height:.9;letter-spacing:-.055em;margin:14px 0 12px;font-weight:900}
+h1 span{color:#b84e4e}
+.subtitle{color:#aab8b6;line-height:1.55;font-size:14px;max-width:450px}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:22px}
+.menuGrid button:first-child{grid-column:1/-1;background:#263b3b;border-color:#789b96;font-weight:800}
+.small{font-size:11px;color:#839392;line-height:1.5;margin-top:17px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:13px 0;color:#c3ceca;font-size:13px}
+input[type=range]{width:48%;accent-color:#8fc9c2}
+#mobileControls{display:none;position:absolute;inset:0;z-index:6;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:30px;width:120px;height:120px;border:1px solid #b6c8c344;background:#15202266;border-radius:50%;pointer-events:auto}
+#nub{position:absolute;width:48px;height:48px;left:35px;top:35px;border-radius:50%;background:#a6c4bd55;border:1px solid #c5d8d277}
+.touchBtns{position:absolute;right:18px;bottom:25px;display:grid;grid-template-columns:repeat(2,64px);gap:9px;pointer-events:auto}
+.touchBtns button{width:64px;height:58px;padding:4px;font-size:10px;letter-spacing:.04em;background:#10191bc9;border-color:#7d969477;backdrop-filter:blur(4px)}
+.touchBtns button.primary{background:#493033dc;border-color:#b46a6a}
+@media(pointer:coarse){#mobileControls.active{display:block}#prompt{top:55%}.hudTop{top:max(10px,env(safe-area-inset-top))}}
+@media(max-width:600px){.pill{font-size:10px;padding:7px 8px}#objective{max-width:55vw}.meter{width:125px}.hudTop{left:9px;right:9px}.menuGrid{grid-template-columns:1fr 1fr}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div><div id="noise"></div>
+<div id="hud">
+ <div class="hudTop"><div class="pill" id="objective">OBJETIVO<br><b>Encontre as evidências.</b></div><div class="pill" id="status">HOSPITAL SANTA AUGUSTA<br><b id="clock">00:00</b></div></div>
+ <div id="crosshair"></div><div id="prompt"></div><div id="toast"></div>
+ <div id="bottom"><div class="meter"><label><span>INTEGRIDADE</span><b id="hpText">100%</b></label><div class="bar red"><i id="hpBar"></i></div><label style="margin-top:8px"><span>FOCO DA LANTERNA</span><b id="batteryText">100%</b></label><div class="bar gold"><i id="batteryBar"></i></div></div><div class="pill" id="evidence">EVIDÊNCIAS 0/3</div></div>
+</div>
+<div id="mobileControls"><div id="stick"><div id="nub"></div></div><div class="touchBtns"><button id="lookBtn">OLHAR</button><button id="runBtn">CORRER</button><button id="interactBtn" class="primary">USAR</button><button id="lightBtn">LANTERNA</button></div></div>
+<div id="menu"><div class="panel"><div class="kicker">ARQUIVO 01 · RELATÓRIO DE OCORRÊNCIA</div><h1>TURNO<br><span>ZERO</span></h1><p class="subtitle">Hospital Santa Augusta. 03:17. O último turno não respondeu ao rádio. Entre, recupere as evidências e encontre uma saída. <b>Não confie em tudo que ouvir.</b></p><div class="menuGrid"><button id="startBtn">INICIAR INVESTIGAÇÃO</button><button id="survivalBtn">SOBREVIVÊNCIA</button><button id="settingsBtn">CONFIGURAÇÕES</button><button id="helpBtn">COMO JOGAR</button></div><p class="small">PROTÓTIPO JOGÁVEL · OFFLINE · 1 JOGADOR<br>Controles: WASD mover · Mouse olhar · Shift correr · E interagir · F lanterna · Esc pausar</p></div></div>
+<div id="pause" style="display:none"><div class="panel"><div class="kicker">PAUSA</div><h1>RESPIRA.</h1><p class="subtitle">O hospital continua acordado.</p><div class="menuGrid"><button id="resumeBtn">VOLTAR</button><button id="restartBtn">REINICIAR</button><button id="quitBtn">SAIR AO MENU</button></div></div></div>
+<div id="settings" style="display:none"><div class="panel"><div class="kicker">ACESSIBILIDADE E DESEMPENHO</div><h1>AJUSTES</h1><div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min=".5" max="3" step=".1" value="1.4"></div><div class="row"><label for="quality">Qualidade visual</label><select id="quality"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option></select></div><div class="row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value=".45"></div><div class="row"><label for="touchToggle">Controles de toque</label><input id="touchToggle" type="checkbox" checked></div><div class="menuGrid"><button id="saveSettings">SALVAR E VOLTAR</button><button id="closeSettings">CANCELAR</button></div><p class="small">Qualidade baixa reduz resolução interna e efeitos. A taxa de quadros depende do aparelho.</p></div></div>
+<div id="ending" style="display:none"><div class="panel"><div class="kicker" id="endKicker">RELATÓRIO ENCERRADO</div><h1 id="endTitle">VOCÊ SAIU.</h1><p class="subtitle" id="endText"></p><div class="menuGrid"><button id="againBtn">JOGAR NOVAMENTE</button><button id="menuBtn">MENU PRINCIPAL</button></div></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
+const TAU=Math.PI*2, FOV=Math.PI/3, MAP=[
+"################",
+"#..............#",
+"#..##....##....#",
+"#..#.....#.....#",
+"#..#.....#..##.#",
+"#......#.......#",
+"###....#..###..#",
+"#......#.......#",
+"#..####....##..#",
+"#..............#",
+"#.##..####..##.#",
+"#......#.......#",
+"#..##..#..##....#",
+"#..............#",
+"#..............#",
+"################"
+];
+const spawn={x:2.5,y:1.5,a:0.15}, exit={x:13.5,y:13.5};
+const evidenceSpots=[{x:5.5,y:2.5,name:'Prontuário rasgado'},{x:12.5,y:5.5,name:'Gravação de áudio'},{x:5.5,y:12.5,name:'Fotografia queimada'}];
+const generator={x:11.5,y:10.5}, keycard={x:2.5,y:9.5};
+let W=0,H=0,scale=1,zBuffer=[],last=0,game=null,keys={},pointer=false,joystick={x:0,y:0},lookTouch=null,toastTimer=0,audio=null;
+let settings={sens:1.4,quality:'medium',volume:.45,touch:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('tz_settings')||'{}'))}catch(e){}
+$('sens').value=settings.sens;$('quality').value=settings.quality;$('volume').value=settings.volume;$('touchToggle').checked=settings.touch;
+function resize(){const q=settings.quality==='low'?.68:settings.quality==='high'?1:.84;W=Math.max(320,Math.floor(innerWidth*q));H=Math.max(240,Math.floor(innerHeight*q));canvas.width=W;canvas.height=H;canvas.style.width='100%';canvas.style.height='100%';}
+addEventListener('resize',resize);resize();
+function audioInit(){if(audio)return;try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function tone(freq=90,dur=.12,type='sine',vol=.08){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol*settings.volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function noise(dur=.5,vol=.08){if(!audio)return;const n=Math.floor(audio.sampleRate*dur),b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=audio.createBufferSource(),g=audio.createGain();s.buffer=b;g.gain.value=vol*settings.volume;s.connect(g);g.connect(audio.destination);s.start()}
+function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2.2}
+function wall(x,y){const ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=MAP.length||ix<0||ix>=MAP[0].length||MAP[iy][ix]==='#'}
+function canMove(x,y,r=.2){return !wall(x-r,y-r)&&!wall(x+r,y-r)&&!wall(x-r,y+r)&&!wall(x+r,y+r)}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function norm(a){while(a>Math.PI)a-=TAU;while(a< -Math.PI)a+=TAU;return a}
+function lineClear(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d*12);for(let i=1;i<n;i++){const t=i/n;if(wall(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true}
+function freshGame(mode='story'){game={mode,x:spawn.x,y:spawn.y,a:spawn.a,hp:100,battery:100,evidence:[],key:false,power:false,elapsed:0,noise:0,flash:true,dead:false,won:false,monster:{type:['hunter','mimic','wraith'][Math.floor(Math.random()*3)],x:8.5,y:7.5,state:'patrol',target:null,alert:0,attack:0,search:0,patrol:0},items:[...evidenceSpots.map((p,i)=>({...p,type:'evidence',id:i,taken:false})),{...keycard,type:'key',taken:false},{...generator,type:'generator',taken:false},{...exit,type:'exit',taken:false}],message:'Encontre as 3 evidências.',flashTick:0,step:0};$('hud').style.display='block';$('mobileControls').classList.toggle('active',settings.touch&&matchMedia('(pointer:coarse)').matches);$('menu').style.display='none';$('pause').style.display='none';$('ending').style.display='none';showToast('A frequência do rádio está instável.');audioInit();tone(70,.5,'sawtooth',.04);last=performance.now();requestAnimationFrame(loop)}
+function drawWorld(){const sky=ctx.createLinearGradient(0,0,0,H/2);sky.addColorStop(0,'#070b0c');sky.addColorStop(1,'#26302e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H/2);const floor=ctx.createLinearGradient(0,H/2,0,H);floor.addColorStop(0,'#252a27');floor.addColorStop(1,'#080b0b');ctx.fillStyle=floor;ctx.fillRect(0,H/2,W,H/2);
+const rays=Math.min(W,settings.quality==='low'?280:settings.quality==='high'?900:560),colW=W/rays;zBuffer.length=rays;
+for(let i=0;i<rays;i++){const camera=(2*i/rays-1),ra=game.a+Math.atan(camera*Math.tan(FOV/2));const dx=Math.cos(ra),dy=Math.sin(ra);let mapX=Math.floor(game.x),mapY=Math.floor(game.y),deltaX=Math.abs(1/(dx||.00001)),deltaY=Math.abs(1/(dy||.00001)),stepX=dx<0?-1:1,stepY=dy<0?-1:1,sideX=(dx<0?game.x-mapX:mapX+1-game.x)*deltaX,sideY=(dy<0?game.y-mapY:mapY+1-game.y)*deltaY,side=0,hit=0;
+for(let k=0;k<48&&!hit;k++){if(sideX<sideY){sideX+=deltaX;mapX+=stepX;side=0}else{sideY+=deltaY;mapY+=stepY;side=1}if(wall(mapX+.001,mapY+.001))hit=1}
+let d=side===0?sideX-deltaX:sideY-deltaY;d=Math.max(.05,d*Math.cos(ra-game.a));zBuffer[i]=d;let wh=Math.min(H*2,H/d),top=(H-wh)/2;const hitX=side===0?game.y+d*Math.sin(ra):game.x+d*Math.cos(ra);const tex=hitX-Math.floor(hitX);let shade=Math.max(20,170-d*13)*(side?.68:1);if(game.flash&&Math.abs(norm(ra-game.a))<.58)shade*=1.38;const stripe=(Math.floor(tex*12)%4===0)?.82:1;const r=Math.floor(shade*.72*stripe),g=Math.floor(shade*.82*stripe),b=Math.floor(shade*.78*stripe);ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(i*colW,top,colW+1,wh);ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(i*colW,top+wh*.7,colW+1,wh*.3)}
+drawSprites(colW,rays);drawDarkness()}
+function drawSprites(colW,rays){const sprites=[];for(const it of game.items){if(it.taken)continue;if(it.type==='generator'&&game.power)continue;sprites.push({...it,kind:it.type,dist:dist(game,it)})}const m=game.monster;sprites.push({...m,kind:'monster',dist:dist(game,m)});sprites.sort((a,b)=>b.dist-a.dist);
+for(const s of sprites){const dx=s.x-game.x,dy=s.y-game.y,ang=norm(Math.atan2(dy,dx)-game.a);if(Math.abs(ang)>FOV*.75||s.dist<.15)continue;const depth=s.dist*Math.cos(ang);if(depth<.1)continue;const sx=(.5+Math.tan(ang)/(2*Math.tan(FOV/2)))*W;const size=Math.min(H*1.5,H/depth*(s.kind==='monster'?1.18:.34));const x=sx-size/2,y=H/2-size/2;if(s.kind==='monster'){const alpha=Math.min(1,1.5/depth);ctx.globalAlpha=alpha;const red=s.type==='hunter'?'#171b1a':s.type==='mimic'?'#34302b':'#9aa9a3';ctx.fillStyle=red;ctx.beginPath();ctx.ellipse(sx,y+size*.58,size*.22,size*.42,0,0,TAU);ctx.fill();ctx.fillStyle=s.type==='wraith'?'#d4e4d7':'#a94d4d';ctx.fillRect(sx-size*.12,y+size*.26,size*.07,size*.025);ctx.fillRect(sx+size*.05,y+size*.26,size*.07,size*.025);ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.ellipse(sx,y+size*.97,size*.32,size*.07,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
+else{const col=s.kind==='evidence'?'#c6b47d':s.kind==='key'?'#a4c8b7':s.kind==='generator'?'#c76b60':'#d0b16d';ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(sx,H/2,size*.18,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#111';ctx.fillRect(sx-size*.05,H/2-size*.05,size*.1,size*.1)}}
+}
+function drawDarkness(){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.08,W/2,H/2,Math.min(W,H)*(game.flash?.56:.27));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,game.flash?'rgba(0,0,0,.62)':'rgba(0,0,0,.97)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);if(game.hp<45){ctx.fillStyle=`rgba(120,0,0,${(45-game.hp)/180})`;ctx.fillRect(0,0,W,H)}}
+function nearest(){let best=null,bd=1.25;for(const it of game.items){if(it.taken)continue;const d=dist(game,it),a=Math.abs(norm(Math.atan2(it.y-game.y,it.x-game.x)-game.a));if(d<bd&&a<.65&&lineClear(game.x,game.y,it.x,it.y)){best=it;bd=d}}return best}
+function interact(){if(!game||game.dead||game.won)return;const it=nearest();if(!it){showToast('Nada ao alcance.');return}if(it.type==='evidence'){it.taken=true;game.evidence.push(it.id);showToast('Evidência recuperada: '+it.name);tone(540,.18,'sine',.08);if(game.evidence.length===3)game.message='Leve as evidências ao gerador e restaure a energia.'}
+else if(it.type==='key'){it.taken=true;game.key=true;showToast('Cartão de acesso encontrado.');tone(420,.2)}
+else if(it.type==='generator'){if(game.evidence.length<3){showToast('O gerador precisa das 3 evidências primeiro.');return}it.taken=true;game.power=true;game.message='Energia restaurada. Encontre a saída.';showToast('Gerador restaurado. Algo acordou.');noise(.7,.16);game.monster.alert=1;game.monster.state='investigate'}
+else if(it.type==='exit'){if(!game.key){showToast('A saída está trancada. Encontre o cartão.');return}if(!game.power){showToast('O bloqueio magnético ainda está ativo.');return}finish(true)}}
+function update(dt){if(!game||game.dead||game.won)return;game.elapsed+=dt;game.flashTick+=dt;game.noise=Math.max(0,game.noise-dt*.5);if(game.flash){game.battery=Math.max(0,game.battery-dt*.42);if(game.battery===0)game.flash=false}else game.battery=Math.min(100,game.battery+dt*.18);
+let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystick.y,st=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystick.x;const mag=Math.hypot(f,st);if(mag>1){f/=mag;st/=mag}const running=keys.ShiftLeft||keys.ShiftRight||$('runBtn').dataset.down==='1',speed=running?2.65:1.65;if(mag>.1){const nx=game.x+(Math.cos(game.a)*f-Math.sin(game.a)*st)*speed*dt,ny=game.y+(Math.sin(game.a)*f+Math.cos(game.a)*st)*speed*dt;if(canMove(nx,game.y))game.x=nx;if(canMove(game.x,ny))game.y=ny;game.noise=Math.max(game.noise,running?.9:.25);game.step+=dt;if(game.step>.48){tone(running?65:48,.035,'triangle',.018);game.step=0}}
+const m=game.monster,d=dist(game,m),ang=Math.atan2(game.y-m.y,game.x-m.x),sees=lineClear(m.x,m.y,game.x,game.y)&&d<(game.flash?8:4.2);const hears=d<(game.noise>0.6?9:game.noise>.2?4:1.3);
+if(sees||hears){m.alert=Math.min(1,m.alert+dt*(sees?.65:.35));if(m.alert>.45&&m.type!=='wraith')m.state='chase';else if(m.alert>.25)m.state='investigate';m.target={x:game.x,y:game.y}}
+else{m.alert=Math.max(0,m.alert-dt*.08);if(m.state==='chase'&&m.alert<.25){m.state='search';m.search=3}}
+let mx=0,my=0;if(m.type==='hunter'){if(m.state==='chase'){mx=Math.cos(ang);my=Math.sin(ang)}else if(m.state==='investigate'||m.state==='search'){const t=m.target||{x:8,y:8},a=Math.atan2(t.y-m.y,t.x-m.x);mx=Math.cos(a)*.65;my=Math.sin(a)*.65;m.search-=dt;if(m.search<=0&&m.alert<.2)m.state='patrol'}else{m.patrol+=dt;mx=Math.cos(m.patrol*.45)*.2;my=Math.sin(m.patrol*.45)*.2}}
+else if(m.type==='mimic'){if(m.state==='chase'){mx=Math.cos(ang)*.72;my=Math.sin(ang)*.72}else if(m.state==='investigate'){const a=Math.atan2((m.target?.y||game.y)-m.y,(m.target?.x||game.x)-m.x);mx=Math.cos(a)*.45;my=Math.sin(a)*.45}}
+else{if(m.state==='chase'){mx=Math.cos(ang)*.52;my=Math.sin(ang)*.52}else{m.patrol+=dt;mx=Math.cos(m.patrol*.7)*.12;my=Math.sin(m.patrol*.7)*.12}}
+const ms=m.type==='hunter'?1.18:m.type==='mimic'?.92:.72;if(canMove(m.x+mx*ms*dt,m.y))m.x+=mx*ms*dt;if(canMove(m.x,m.y+my*ms*dt))m.y+=my*ms*dt;
+if(d<.8){m.attack+=dt;if(m.attack>1.05){game.hp=Math.max(0,game.hp-(m.type==='hunter'?20:m.type==='mimic'?14:11));m.attack=0;noise(.2,.1);showToast(m.type==='hunter'?'A criatura golpeou você!':'Você sentiu algo atravessar seu corpo.');tone(42,.3,'sawtooth',.12);if(game.hp<=0)finish(false)}}else m.attack=0;
+if(m.type==='mimic'&&Math.random()<dt*.018&&d>3){showToast('“Está tudo bem. Venha até aqui...”');tone(240,.5,'sine',.025)}
+if(m.type==='wraith'&&game.flash&&d<3.5){game.hp=Math.max(0,game.hp-dt*2.2);if(game.hp<=0)finish(false)}
+$('hpText').textContent=Math.ceil(game.hp)+'%';$('hpBar').style.width=game.hp+'%';$('batteryText').textContent=Math.ceil(game.battery)+'%';$('batteryBar').style.width=game.battery+'%';$('evidence').textContent=`EVIDÊNCIAS ${game.evidence.length}/3`;const mins=Math.floor(game.elapsed/60),secs=Math.floor(game.elapsed%60);$('clock').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');$('objective').innerHTML='OBJETIVO<br><b>'+game.message+'</b>';const near=nearest();$('prompt').textContent=near?`[E] ${near.type==='evidence'?'Coletar '+near.name:near.type==='key'?'Pegar cartão':near.type==='generator'?'Ativar gerador':'Abrir saída'}`:'';if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}}
+function finish(win){game.won=win;game.dead=!win;$('ending').style.display='flex';$('hud').style.display='none';$('mobileControls').classList.remove('active');$('endKicker').textContent=win?'RELATÓRIO CONCLUÍDO':'SINAL PERDIDO';$('endTitle').textContent=win?'VOCÊ SAIU.':'FIM DE TURNO.';$('endText').textContent=win?`Você escapou com ${game.evidence.length} evidências em ${Math.floor(game.elapsed)} segundos. O relatório foi salvo localmente.`:'Sua integridade chegou a zero. A instalação continua ativa. Tente outra abordagem.';try{localStorage.setItem('tz_last_result',JSON.stringify({win,time:game.elapsed,evidence:game.evidence.length,date:Date.now()}))}catch(e){}tone(win?620:48,.7,win?'sine':'sawtooth',.1)}
+function render(){if(!game)return;drawWorld()}
+function loop(t){if(!game||game.dead||game.won)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}
+function pause(){if(!game||game.dead||game.won)return;$('pause').style.display='flex';document.exitPointerLock?.()}
+function resume(){$('pause').style.display='none';last=performance.now();if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.();requestAnimationFrame(loop)}
+function startFromMenu(mode){freshGame(mode);if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()}
+$('startBtn').onclick=()=>startFromMenu('story');$('survivalBtn').onclick=()=>{showToast('Sobrevivência: sobreviva o máximo possível.');startFromMenu('survival')};
+$('settingsBtn').onclick=()=>$('settings').style.display='flex';$('closeSettings').onclick=()=>$('settings').style.display='none';$('saveSettings').onclick=()=>{settings={sens:+$('sens').value,quality:$('quality').value,volume:+$('volume').value,touch:$('touchToggle').checked};localStorage.setItem('tz_settings',JSON.stringify(settings));resize();$('settings').style.display='none';showToast('Configurações salvas.')};
+$('helpBtn').onclick=()=>alert('OBJETIVO: encontre 3 evidências, pegue o cartão, restaure o gerador e escape.\\n\\nPC: WASD mover, mouse olhar, Shift correr, E interagir, F lanterna, Esc pausa.\\nCelular: joystick à esquerda; arraste a área direita para olhar; botões para correr, interagir e lanterna.\\n\\nO Caçador segue ruídos e visão. O Imitador usa sons para atrair. A Aparição reage à luz.');
+$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startFromMenu(game.mode);$('quitBtn').onclick=()=>{game=null;$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex';$('mobileControls').classList.remove('active')};
+$('againBtn').onclick=()=>startFromMenu(game?.mode||'story');$('menuBtn').onclick=()=>{game=null;$('ending').style.display='none';$('menu').style.display='flex'};
+$('interactBtn').onclick=interact;$('lightBtn').onclick=()=>{if(game){game.flash=!game.flash&&game.battery>2;if(!game.flash)showToast('Lanterna apagada.');else tone(180,.05)}};$('runBtn').ontouchstart=()=>{$('runBtn').dataset.down='1'};$('runBtn').ontouchend=()=>{$('runBtn').dataset.down='0'};
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE')interact();if(e.code==='KeyF'&&game){game.flash=!game.flash&&game.battery>2;if(!game.flash)showToast('Lanterna apagada.')}if(e.code==='Escape'){if($('pause').style.display==='flex')resume();else pause()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('click',()=>{if(game&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>{pointer=document.pointerLockElement===canvas});
+document.addEventListener('mousemove',e=>{if(game&&pointer)game.a=norm(game.a+e.movementX*.0022*settings.sens)});
+let stick=$('stick'),nub=$('nub');function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,mag=Math.hypot(dx,dy),lim=42;if(mag>lim){dx=dx/mag*lim;dy=dy/mag*lim}joystick.x=dx/lim;joystick.y=dy/lim;nub.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)setStick(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{joystick={x:0,y:0};nub.style.transform='translate(0,0)'}));
+$('lookBtn').addEventListener('pointerdown',e=>{lookTouch={id:e.pointerId,x:e.clientX};$('lookBtn').setPointerCapture(e.pointerId)});$('lookBtn').addEventListener('pointermove',e=>{if(lookTouch&&lookTouch.id===e.pointerId&&game){game.a=norm(game.a+(e.clientX-lookTouch.x)*.009*settings.sens);lookTouch.x=e.clientX}});$('lookBtn').addEventListener('pointerup',()=>lookTouch=null);
+let rightTouch=null;canvas.addEventListener('pointerdown',e=>{if(matchMedia('(pointer:coarse)').matches&&e.clientX>innerWidth*.35)rightTouch={id:e.pointerId,x:e.clientX,y:e.clientY}});canvas.addEventListener('pointermove',e=>{if(rightTouch&&rightTouch.id===e.pointerId&&game){game.a=norm(game.a+(e.clientX-rightTouch.x)*.006*settings.sens);rightTouch.x=e.clientX;rightTouch.y=e.clientY}});canvas.addEventListener('pointerup',()=>rightTouch=null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.dead&&!game.won)pause()});
+})();
+</script>
+</body></html>
