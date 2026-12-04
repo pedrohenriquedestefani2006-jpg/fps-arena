@@ -1,43 +1,34 @@
 # TURNO ZERO — Relatório de QA do protótipo
 
-Data da verificação: 04/12/2026
+Data: 04/12/2026
 
-## Escopo verificado
-- Sintaxe JavaScript com `node --check`.
-- Estrutura estática do HTML.
-- IDs do DOM duplicados.
-- Dimensões do mapa.
-- Células de spawn, evidências, cartão, gerador, saída e monstro.
-- Conectividade do mapa por busca em largura (BFS).
-- Revisão de lógica do loop de pausa.
+## Escopo desta rodada
+Revisão do código após a adição de pathfinding, esconderijos, fôlego, percepção direcional e oclusão de sprites.
 
-## Resultados
+## Resultados automatizados
+- Sintaxe JavaScript: aprovada com `node --check`.
+- IDs do DOM: 47 IDs, sem duplicatas.
+- Mapa: 16 × 16 células.
+- Posições de missão e monstros: células caminháveis e conectadas.
+- Pathfinding: rotas testadas do setor inicial para nove destinos; passos adjacentes e sem atravessar paredes.
+- Sistemas centrais: stamina, armários, ocultação, pathfinding e oclusão de sprites presentes no código.
 
-| Teste | Resultado | Observação |
-|---|---|---|
-| Sintaxe JavaScript | APROVADO | `node --check` sem erros |
-| IDs do DOM | APROVADO | 45 IDs, todos únicos |
-| Dimensões do mapa | APROVADO | 16 linhas de 16 células |
-| Células de missão | APROVADO | Todos os pontos em células caminháveis |
-| Conectividade BFS | APROVADO | 158 células alcançáveis; todos os objetivos alcançáveis |
-| Pausa/retomada | CORRIGIDO | Loop agora para quando pausado, evitando múltiplos requestAnimationFrame |
-| Inicialização em Chromium headless | NÃO CONCLUÍDO | Processo do navegador ficou preso no ambiente de execução e expirou; não classificar como aprovado |
-| Android físico | NÃO EXECUTADO | Exige aparelho físico e teste manual |
-| Multiplayer | NÃO IMPLEMENTADO | Protótipo é offline e single-player |
+## Melhorias e correções desta rodada
+1. Adicionado pathfinding em grade para Caçador e Imitador investigarem/perseguirem sem tentar atravessar paredes.
+2. Adicionada percepção direcional com linha de visão para tornar a detecção menos injusta.
+3. Adicionados dois armários funcionais; esconder-se interrompe a detecção e a movimentação.
+4. Adicionada barra de fôlego; correr consome stamina e ela se recupera em repouso.
+5. A Aparição agora recua quando a lanterna a ilumina, em vez de aplicar dano direto por estar iluminada.
+6. Sprites de objetivos e monstros agora são ocultados por paredes usando o buffer de profundidade do raycaster.
 
-## Correções realizadas
-1. Corrigida uma linha do mapa que tinha 17 células enquanto as demais tinham 16.
-2. Movida a terceira evidência para uma célula caminhável.
-3. Movido o gerador para uma célula caminhável.
-4. Corrigido o estado de pausa para interromper o loop de jogo e evitar loops duplicados ao retomar.
-
-## Limitações e riscos ainda abertos
-- O renderizador é pseudo-3D por raycasting, não uma implementação 3D física.
-- Os três monstros são arquétipos iniciais e usam arte procedural.
-- O modo Sobrevivência ainda não possui progressão infinita própria.
-- Não há multiplayer online, servidor, matchmaking ou reconexão.
-- Não foi possível confirmar FPS, consumo térmico ou bateria em Android físico.
-- O teste de execução em navegador headless não foi concluído neste ambiente.
+## Limitações e riscos em aberto
+- Não foi possível confirmar execução completa em navegador real nesta rodada.
+- Não há teste em Android físico, medição de FPS, temperatura ou consumo de bateria.
+- O protótipo segue offline e single-player; multiplayer, matchmaking, servidores e reconexão não existem.
+- O renderizador é pseudo-3D 2.5D procedural, sem modelos 3D e animações finais.
+- Sobrevivência ainda não tem progressão infinita própria.
+- Pathfinding é em grade 4-direções e pode parecer menos natural que navegação 3D com NavMesh.
+- A validação automatizada não substitui testes de gameplay com mouse/toque.
 
 ## Conclusão
-Os testes estáticos executados passaram após as correções. Isso não equivale a uma validação completa de todos os sistemas em dispositivos reais. Antes de chamar a versão de release, executar testes manuais de gameplay no Android e PC, validar o fluxo completo de missão e corrigir qualquer falha observada.
+Os testes estáticos e as rotas de navegação verificadas passaram. A versão ainda é um protótipo técnico; não declarar release final até concluir testes manuais em PC e Android, validar o fluxo completo da missão e medir desempenho em aparelhos-alvo.
