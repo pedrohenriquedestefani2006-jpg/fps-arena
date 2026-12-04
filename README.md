@@ -21,7 +21,7 @@ Recupere três evidências, encontre o cartão de acesso, restaure o gerador e e
 ## Limitações conhecidas
 - Offline e single-player: não há multiplayer online, servidor ou matchmaking.
 - Visual 2.5D procedural, sem modelos 3D finais ou animações.
-- O modo Sobrevivência ainda reutiliza o loop de missão; modo infinito completo pendente.
+- Modo Sobrevivência tem rodada de 2 minutos, pressão crescente e esconderijos; modo infinito completo com ondas e pontuação ainda pendente.
 - Desempenho depende do navegador e do aparelho; não há garantia universal de 60 FPS.
 - Testes em dispositivos Android físicos ainda precisam ser executados.
 
