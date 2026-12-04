@@ -28,7 +28,7 @@ for (const [x,y] of points) {
  for(const step of route){const cx=Math.floor(step.x),cy=Math.floor(step.y);if(wall(step.x,step.y)||Math.abs(cx-px)+Math.abs(cy-py)!==1)throw new Error('Invalid path segment');px=cx;py=cy;}
  if(route.length && (px!==Math.floor(x)||py!==Math.floor(y)))throw new Error('Path does not end at target');
 }
-for(const feature of ['staminaBar', "type:'locker'", 'game.hidden', 'function findPath', 'zBuffer[rayIndex]']) if(!html.includes(feature)) throw new Error('Missing gameplay feature: '+feature);
+for(const feature of ['staminaBar', "type:'locker'", 'game.hidden', 'function findPath', 'zBuffer[rayIndex]', "game.mode==='survival'", 'game.elapsed>=120']) if(!html.includes(feature)) throw new Error('Missing gameplay feature: '+feature);
 console.log('PASS: JavaScript syntax');
 console.log('PASS: '+ids.length+' unique DOM IDs');
 console.log('PASS: 16x16 map and '+points.length+' reachable AI/objective destinations');
