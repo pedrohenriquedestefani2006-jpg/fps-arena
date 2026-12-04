@@ -74,7 +74,7 @@ const TAU=Math.PI*2, FOV=Math.PI/3, MAP=[
 "#..............#",
 "#.##..####..##.#",
 "#......#.......#",
-"#..##..#..##....#",
+"#..##..#..##...#",
 "#..............#",
 "#..............#",
 "################"
@@ -82,7 +82,7 @@ const TAU=Math.PI*2, FOV=Math.PI/3, MAP=[
 const spawn={x:2.5,y:1.5,a:0.15}, exit={x:13.5,y:13.5};
 const evidenceSpots=[{x:5.5,y:2.5,name:'Prontuário rasgado'},{x:12.5,y:5.5,name:'Gravação de áudio'},{x:5.5,y:12.5,name:'Fotografia queimada'}];
 const generator={x:11.5,y:10.5}, keycard={x:2.5,y:9.5};
-let W=0,H=0,scale=1,zBuffer=[],last=0,game=null,keys={},pointer=false,joystick={x:0,y:0},lookTouch=null,toastTimer=0,audio=null;
+let W=0,H=0,scale=1,zBuffer=[],last=0,game=null,keys={},pointer=false,paused=false,joystick={x:0,y:0},lookTouch=null,toastTimer=0,audio=null;
 let settings={sens:1.4,quality:'medium',volume:.45,touch:true};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('tz_settings')||'{}'))}catch(e){}
 $('sens').value=settings.sens;$('quality').value=settings.quality;$('volume').value=settings.volume;$('touchToggle').checked=settings.touch;
@@ -97,7 +97,7 @@ function canMove(x,y,r=.2){return !wall(x-r,y-r)&&!wall(x+r,y-r)&&!wall(x-r,y+r)
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function norm(a){while(a>Math.PI)a-=TAU;while(a< -Math.PI)a+=TAU;return a}
 function lineClear(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d*12);for(let i=1;i<n;i++){const t=i/n;if(wall(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true}
-function freshGame(mode='story'){game={mode,x:spawn.x,y:spawn.y,a:spawn.a,hp:100,battery:100,evidence:[],key:false,power:false,elapsed:0,noise:0,flash:true,dead:false,won:false,monster:{type:['hunter','mimic','wraith'][Math.floor(Math.random()*3)],x:8.5,y:7.5,state:'patrol',target:null,alert:0,attack:0,search:0,patrol:0},items:[...evidenceSpots.map((p,i)=>({...p,type:'evidence',id:i,taken:false})),{...keycard,type:'key',taken:false},{...generator,type:'generator',taken:false},{...exit,type:'exit',taken:false}],message:'Encontre as 3 evidências.',flashTick:0,step:0};$('hud').style.display='block';$('mobileControls').classList.toggle('active',settings.touch&&matchMedia('(pointer:coarse)').matches);$('menu').style.display='none';$('pause').style.display='none';$('ending').style.display='none';showToast('A frequência do rádio está instável.');audioInit();tone(70,.5,'sawtooth',.04);last=performance.now();requestAnimationFrame(loop)}
+function freshGame(mode='story'){paused=false;game={mode,x:spawn.x,y:spawn.y,a:spawn.a,hp:100,battery:100,evidence:[],key:false,power:false,elapsed:0,noise:0,flash:true,dead:false,won:false,monster:{type:['hunter','mimic','wraith'][Math.floor(Math.random()*3)],x:8.5,y:7.5,state:'patrol',target:null,alert:0,attack:0,search:0,patrol:0},items:[...evidenceSpots.map((p,i)=>({...p,type:'evidence',id:i,taken:false})),{...keycard,type:'key',taken:false},{...generator,type:'generator',taken:false},{...exit,type:'exit',taken:false}],message:'Encontre as 3 evidências.',flashTick:0,step:0};$('hud').style.display='block';$('mobileControls').classList.toggle('active',settings.touch&&matchMedia('(pointer:coarse)').matches);$('menu').style.display='none';$('pause').style.display='none';$('ending').style.display='none';showToast('A frequência do rádio está instável.');audioInit();tone(70,.5,'sawtooth',.04);last=performance.now();requestAnimationFrame(loop)}
 function drawWorld(){const sky=ctx.createLinearGradient(0,0,0,H/2);sky.addColorStop(0,'#070b0c');sky.addColorStop(1,'#26302e');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H/2);const floor=ctx.createLinearGradient(0,H/2,0,H);floor.addColorStop(0,'#252a27');floor.addColorStop(1,'#080b0b');ctx.fillStyle=floor;ctx.fillRect(0,H/2,W,H/2);
 const rays=Math.min(W,settings.quality==='low'?280:settings.quality==='high'?900:560),colW=W/rays;zBuffer.length=rays;
 for(let i=0;i<rays;i++){const camera=(2*i/rays-1),ra=game.a+Math.atan(camera*Math.tan(FOV/2));const dx=Math.cos(ra),dy=Math.sin(ra);let mapX=Math.floor(game.x),mapY=Math.floor(game.y),deltaX=Math.abs(1/(dx||.00001)),deltaY=Math.abs(1/(dy||.00001)),stepX=dx<0?-1:1,stepY=dy<0?-1:1,sideX=(dx<0?game.x-mapX:mapX+1-game.x)*deltaX,sideY=(dy<0?game.y-mapY:mapY+1-game.y)*deltaY,side=0,hit=0;
@@ -129,9 +129,9 @@ if(m.type==='wraith'&&game.flash&&d<3.5){game.hp=Math.max(0,game.hp-dt*2.2);if(g
 $('hpText').textContent=Math.ceil(game.hp)+'%';$('hpBar').style.width=game.hp+'%';$('batteryText').textContent=Math.ceil(game.battery)+'%';$('batteryBar').style.width=game.battery+'%';$('evidence').textContent=`EVIDÊNCIAS ${game.evidence.length}/3`;const mins=Math.floor(game.elapsed/60),secs=Math.floor(game.elapsed%60);$('clock').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');$('objective').innerHTML='OBJETIVO<br><b>'+game.message+'</b>';const near=nearest();$('prompt').textContent=near?`[E] ${near.type==='evidence'?'Coletar '+near.name:near.type==='key'?'Pegar cartão':near.type==='generator'?'Ativar gerador':'Abrir saída'}`:'';if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}}
 function finish(win){game.won=win;game.dead=!win;$('ending').style.display='flex';$('hud').style.display='none';$('mobileControls').classList.remove('active');$('endKicker').textContent=win?'RELATÓRIO CONCLUÍDO':'SINAL PERDIDO';$('endTitle').textContent=win?'VOCÊ SAIU.':'FIM DE TURNO.';$('endText').textContent=win?`Você escapou com ${game.evidence.length} evidências em ${Math.floor(game.elapsed)} segundos. O relatório foi salvo localmente.`:'Sua integridade chegou a zero. A instalação continua ativa. Tente outra abordagem.';try{localStorage.setItem('tz_last_result',JSON.stringify({win,time:game.elapsed,evidence:game.evidence.length,date:Date.now()}))}catch(e){}tone(win?620:48,.7,win?'sine':'sawtooth',.1)}
 function render(){if(!game)return;drawWorld()}
-function loop(t){if(!game||game.dead||game.won)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}
-function pause(){if(!game||game.dead||game.won)return;$('pause').style.display='flex';document.exitPointerLock?.()}
-function resume(){$('pause').style.display='none';last=performance.now();if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.();requestAnimationFrame(loop)}
+function loop(t){if(!game||game.dead||game.won||paused)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}
+function pause(){if(!game||game.dead||game.won)return;paused=true;$('pause').style.display='flex';document.exitPointerLock?.()}
+function resume(){paused=false;$('pause').style.display='none';last=performance.now();if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.();requestAnimationFrame(loop)}
 function startFromMenu(mode){freshGame(mode);if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()}
 $('startBtn').onclick=()=>startFromMenu('story');$('survivalBtn').onclick=()=>{showToast('Sobrevivência: sobreviva o máximo possível.');startFromMenu('survival')};
 $('settingsBtn').onclick=()=>$('settings').style.display='flex';$('closeSettings').onclick=()=>$('settings').style.display='none';$('saveSettings').onclick=()=>{settings={sens:+$('sens').value,quality:$('quality').value,volume:+$('volume').value,touch:$('touchToggle').checked};localStorage.setItem('tz_settings',JSON.stringify(settings));resize();$('settings').style.display='none';showToast('Configurações salvas.')};
